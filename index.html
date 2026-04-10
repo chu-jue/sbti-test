@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SBTI 人格测试</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      min-height: 100vh;
+      color: #fff;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding-top: 40px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .header p {
+      color: #8892b0;
+      font-size: 1rem;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #233554;
+      border-radius: 3px;
+      margin-bottom: 30px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+    
+    .question-card {
+      background: #1e293b;
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+    
+    .question-number {
+      color: #64ffda;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+    
+    .question-text {
+      font-size: 1.2rem;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+    
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .option {
+      padding: 16px 20px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1rem;
+    }
+    
+    .option:hover {
+      border-color: #64ffda;
+      background: #1e293b;
+    }
+    
+    .option.selected {
+      border-color: #64ffda;
+      background: rgba(100, 255, 218, 0.1);
+    }
+    
+    .result-card {
+      text-align: center;
+    }
+    
+    .result-type {
+      font-size: 4rem;
+      font-weight: bold;
+      margin: 20px 0;
+      background: linear-gradient(90deg, #00d2ff, #64ffda);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .result-name {
+      font-size: 1.5rem;
+      color: #64ffda;
+      margin-bottom: 20px;
+    }
+    
+    .result-desc {
+      color: #8892b0;
+      line-height: 1.8;
+      text-align: left;
+      padding: 20px;
+      background: #0f172a;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    
+    .btn {
+      padding: 14px 30px;
+      background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: transform 0.2s;
+    }
+    
+    .btn:hover {
+      transform: scale(1.02);
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      border: 2px solid #64ffda;
+      color: #64ffda;
+      margin-left: 10px;
+    }
+    
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+    
+    .stat-item {
+      text-align: center;
+    }
+    
+    .stat-label {
+      color: #8892b0;
+      font-size: 0.8rem;
+      margin-bottom: 5px;
+    }
+    
+    .stat-value {
+      font-size: 1.5rem;
+      color: #64ffda;
+    }
+    
+    .start-screen {
+      text-align: center;
+      padding: 40px;
+    }
+    
+    .start-screen h2 {
+      margin-bottom: 20px;
+    }
+    
+    .start-screen p {
+      color: #8892b0;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+    
+    .intro {
+      color: #8892b0;
+      margin-bottom: 30px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>SBTI 人格测试</h1>
+      <p>发现你的真实人格类型</p>
+    </div>
+    
+    <div id="app">
+      <!-- Start Screen -->
+      <div class="question-card start-screen" id="startScreen">
+        <h2>欢迎来到 SBTI 人格测试</h2>
+        <p class="intro">这是一个基于 MBTI 理论的人格测试，通过回答一系列问题来确定你的性格类型。</p>
+        <p class="intro">测试共包含 <strong>20 道题目</strong>，每道题有两个选项，请选择最符合你的描述。</p>
+        <button class="btn" onclick="startTest()">开始测试</button>
+      </div>
+      
+      <!-- Question Screen -->
+      <div id="questionScreen" style="display: none;">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="question-card">
+          <div class="question-number" id="questionNumber"></div>
+          <div class="question-text" id="questionText"></div>
+          <div class="options" id="options"></div>
+        </div>
+      </div>
+      
+      <!-- Result Screen -->
+      <div id="resultScreen" style="display: none;">
+        <div class="question-card result-card">
+          <h2>你的测试结果</h2>
+          <div class="result-type" id="resultType"></div>
+          <div class="result-name" id="resultName"></div>
+          <div class="stats" id="stats"></div>
+          <div class="result-desc" id="resultDesc"></div>
+          <button class="btn" onclick="restartTest()">重新测试</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 问题配置 - 四个维度
+    const questions = [
+      // E/I 维度
+      {
+        dimension: 'EI',
+        text: '在社交聚会中，你通常会：',
+        options: [
+          { text: '主动与许多人交流，成为焦点', value: 'E' },
+          { text: '只与熟悉的几个人交谈', value: 'I' }
+        ]
+      },
+      {
+        dimension: 'EI',
+        text: '当你遇到问题时，你更倾向于：',
+        options: [
+          { text: '向他人寻求帮助和建议', value: 'E' },
+          { text: '独自思考解决方案', value: 'I' }
+        ]
+      },
+      {
+        dimension: 'EI',
+        text: '在工作中，你更喜欢：',
+        options: [
+          { text: '与团队合作，一起完成任务', value: 'E' },
+          { text: '独立完成工作，有自己的空间', value: 'I' }
+        ]
+      },
+      {
+        dimension: 'EI',
+        text: '空闲时间你通常会：',
+        options: [
+          { text: '外出社交，参加活动', value: 'E' },
+          { text: '安静地待着，阅读或思考', value: 'I' }
+        ]
+      },
+      {
+        dimension: 'EI',
+        text: '在陌生环境中，你会：',
+        options: [
+          { text: '很快认识新朋友', value: 'E' },
+          { text: '观察一段时间再行动', value: 'I' }
+        ]
+      },
+      
+      // S/N 维度
+      {
+        dimension: 'SN',
+        text: '你更关注：',
+        options: [
+          { text: '具体的事实和细节', value: 'S' },
+          { text: '可能性和整体概念', value: 'N' }
+        ]
+      },
+      {
+        dimension: 'SN',
+        text: '学习新事物时，你更偏好：',
+        options: [
+          { text: '亲自动手实践', value: 'S' },
+          { text: '理解背后的原理和理论', value: 'N' }
+        ]
+      },
+      {
+        dimension: 'SN',
+        text: '你更容易记住：',
+        options: [
+          { text: '具体的数据和信息', value: 'S' },
+          { text: '印象深刻的画面和感觉', value: 'N' }
+        ]
+      },
+      {
+        dimension: 'SN',
+        text: '面对新项目，你更关注：',
+        options: [
+          { text: '具体的步骤和方法', value: 'S' },
+          { text: '最终的目标和愿景', value: 'N' }
+        ]
+      },
+      {
+        dimension: 'SN',
+        text: '你更相信：',
+        options: [
+          { text: '经验和实际观察', value: 'S' },
+          { text: '直觉和灵感', value: 'N' }
+        ]
+      },
+      
+      // T/F 维度
+      {
+        dimension: 'TF',
+        text: '做决定时，你更看重：',
+        options: [
+          { text: '逻辑和客观分析', value: 'T' },
+          { text: '个人价值观和他人感受', value: 'F' }
+        ]
+      },
+      {
+        dimension: 'TF',
+        text: '当你不同意他人观点时：',
+        options: [
+          { text: '直接指出逻辑问题', value: 'T' },
+          { text: '考虑对方的感受，委婉表达', value: 'F' }
+        ]
+      },
+      {
+        dimension: 'TF',
+        text: '你更容易被什么说服：',
+        options: [
+          { text: '合理的数据和论证', value: 'T' },
+          { text: '真诚的情感表达', value: 'F' }
+        ]
+      },
+      {
+        dimension: 'TF',
+        text: '在评价事物时，你更注重：',
+        options: [
+          { text: '客观标准和分析', value: 'T' },
+          { text: '个人喜好和美学', value: 'F' }
+        ]
+      },
+      {
+        dimension: 'TF',
+        text: '面对冲突时，你更倾向于：',
+        options: [
+          { text: '坚持原则，公平处理', value: 'T' },
+          { text: '寻求和谐，维护关系', value: 'F' }
+        ]
+      },
+      
+      // J/P 维度
+      {
+        dimension: 'JP',
+        text: '你更喜欢：',
+        options: [
+          { text: '有计划、有条理的生活', value: 'J' },
+          { text: '灵活、随性的生活方式', value: 'P' }
+        ]
+      },
+      {
+        dimension: 'JP',
+        text: '面对任务时，你会：',
+        options: [
+          { text: '提前规划，按计划执行', value: 'J' },
+          { text: '随时调整，边做边改', value: 'P' }
+        ]
+      },
+      {
+        dimension: 'JP',
+        text: '你更喜欢：',
+        options: [
+          { text: '确定的结果和结论', value: 'J' },
+          { text: '保持开放，探索可能性', value: 'P' }
+        ]
+      },
+      {
+        dimension: 'JP',
+        text: '在工作中，你更注重：',
+        options: [
+          { text: '按期完成任务', value: 'J' },
+          { text: '追求完美，不断改进', value: 'P' }
+        ]
+      },
+      {
+        dimension: 'JP',
+        text: '你更习惯：',
+        options: [
+          { text: '列出清单，记录待办事项', value: 'J' },
+          { text: '记住大概，灵活安排', value: 'P' }
+        ]
+      }
+    ];
+
+    // 人格类型描述
+    const personalityTypes = {
+      'INTJ': { name: '战略家', desc: '你是一个独立思考者，具有强烈的分析和规划能力。你喜欢系统性地解决问题，追求效率和完美。在团队中，你往往是那个制定长期战略的人。' },
+      'INTP': { name: '逻辑学家', desc: '你善于思考和分析，对知识和真理有强烈的追求。你喜欢探索复杂的理论，享受在思考中找到答案的过程。' },
+      'ENTJ': { name: '指挥官', desc: '你具有强烈的领导能力和决策力。你自信、有条理，擅长组织和激励团队达成目标。你享受挑战和竞争。' },
+      'ENTP': { name: '辩论家', desc: '你思维敏捷，喜欢探索新想法和可能性。你善于辩论，享受智力上的挑战。你喜欢创新和改变。' },
+      'INFJ': { name: '提倡者', desc: '你是一个理想主义者，有强烈的价值观和使命感。你善于理解他人，有同理心，总是希望帮助他人变得更好。' },
+      'INFP': { name: '调停者', desc: '你内心丰富，重视真实和意义。你忠于自己的价值观，追求内心的和谐。你有创造力，理解力强。' },
+      'ENFJ': { name: '主人公', desc: '你天生具有领导魅力，善于激励和鼓舞他人。你关心他人成长，有强烈的责任感，喜欢帮助他人发挥潜力。' },
+      'ENFP': { name: '竞选者', desc: '你热情洋溢，充满创意和活力。你善于激励他人，享受新的可能性。你灵活多变，讨厌束缚。' },
+      'ISTJ': { name: '物流师', desc: '你可靠、务实，注重细节和效率。你喜欢有组织、有计划的生活，遵守规则和承诺。' },
+      'ISFJ': { name: '守卫者', desc: '你忠诚、体贴，善于照顾他人。你重视传统和责任，总是默默付出，是可靠的伙伴。' },
+      'ESTJ': { name: '总经理', desc: '你实际、有组织，擅长管理和协调。你注重效率和结果，喜欢清晰的规则和结构。' },
+      'ESFJ': { name: '执政官', desc: '你热情、友好，重视和谐的人际关系。你善于照顾他人，喜欢帮助和支持身边的人。' },
+      'ISTP': { name: '鉴赏家', desc: '你冷静、务实，擅长分析和解决实际问题。你喜欢动手操作，对机械和技术有天赋。' },
+      'ISFP': { name: '探险家', desc: '你温柔、敏感，重视个人自由和审美。你有艺术气质，享受当下的体验。' },
+      'ESTP': { name: '企业家', desc: '你精力充沛，喜欢冒险和挑战。你善于即时应对问题，享受活在当下的刺激感。' },
+      'ESFP': { name: '表演者', desc: '你热情、活泼，是气氛的营造者。你善于表达，享受生活，总是带来欢乐和能量。' }
+    };
+
+    let currentQuestion = 0;
+    let answers = {
+      E: 0, I: 0,
+      S: 0, N: 0,
+      T: 0, F: 0,
+      J: 0, P: 0
+    };
+
+    function startTest() {
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('questionScreen').style.display = 'block';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      document.getElementById('questionNumber').textContent = `问题 ${currentQuestion + 1} / ${questions.length}`;
+      document.getElementById('questionText').textContent = q.text;
+      
+      const optionsContainer = document.getElementById('options');
+      optionsContainer.innerHTML = '';
+      
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.textContent = opt.text;
+        btn.onclick = () => selectOption(opt.value);
+        optionsContainer.appendChild(btn);
+      });
+      
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+      document.getElementById('progressFill').style.width = progress + '%';
+    }
+
+    function selectOption(value) {
+      answers[value]++;
+      currentQuestion++;
+      
+      if (currentQuestion < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('questionScreen').style.display = 'none';
+      document.getElementById('resultScreen').style.display = 'block';
+      
+      // 计算四个维度的结果
+      const ei = answers.E >= answers.I ? 'E' : 'I';
+      const sn = answers.S >= answers.N ? 'S' : 'N';
+      const tf = answers.T >= answers.F ? 'T' : 'F';
+      const jp = answers.J >= answers.P ? 'J' : 'P';
+      
+      const type = ei + sn + tf + jp;
+      const info = personalityTypes[type];
+      
+      document.getElementById('resultType').textContent = type;
+      document.getElementById('resultName').textContent = info.name;
+      document.getElementById('resultDesc').textContent = info.desc;
+      
+      // 显示各维度统计
+      const statsContainer = document.getElementById('stats');
+      statsContainer.innerHTML = `
+        <div class="stat-item">
+          <div class="stat-label">外向 / 内向</div>
+          <div class="stat-value">${answers.E}:${answers.I} → ${ei}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">感觉 / 直觉</div>
+          <div class="stat-value">${answers.S}:${answers.N} → ${sn}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">思考 / 情感</div>
+          <div class="stat-value">${answers.T}:${answers.F} → ${tf}</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">判断 / 知觉</div>
+          <div class="stat-value">${answers.J}:${answers.P} → ${jp}</div>
+        </div>
+      `;
+    }
+
+    function restartTest() {
+      currentQuestion = 0;
+      answers = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+      document.getElementById('resultScreen').style.display = 'none';
+      document.getElementById('questionScreen').style.display = 'block';
+      showQuestion();
+    }
+  </script>
+</body>
+</html>
